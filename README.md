@@ -291,12 +291,6 @@ python tools/simulate_nodes.py --base-url http://localhost:8001
 Add `--stop-node2-after 60` to stop node 2 after a minute and check that the
 stale-node alert fires.
 
-### Remote Access Experiment
-
-[`docs/remote-access.md`](docs/remote-access.md) describes an opt-in test of
-viewing the dashboard from outside the home network through a Cloudflare Quick
-Tunnel, without opening router ports, and the trade-off with local-first.
-
 ## Local Data Model
 
 Telemetry is separated by measurement type rather than stored in one sparse
@@ -352,7 +346,6 @@ sovereignEdge/
 |-- README.md
 |-- .gitignore
 |-- docs/
-|   |-- remote-access.md
 |   `-- media/
 |       |-- sovereign-edge-gateway-demo.mov
 |       `-- sovereign-edge-gateway-prototype.jpeg
@@ -549,6 +542,15 @@ commands.
 Local operation is the architecture, not a fallback mode. Cloud services,
 Telegram alerts and speaker features are deliberately outside this project's
 scope.
+
+### No Cloud Relay for Remote Access
+
+Viewing the dashboard from outside the home network was considered, including
+a tunnelling service that avoids opening router ports. It was rejected because
+it would route the dashboard through a third-party cloud provider, which
+contradicts the project's purpose of showing that the system can run without
+mandatory external services. Any future remote access would need to stay
+owner-controlled, for example a self-hosted VPN on the gateway.
 
 ## Challenges Solved
 
