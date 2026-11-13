@@ -279,6 +279,24 @@ curl -X POST http://localhost:8001/sensor \
 Use the gateway's LAN address instead of `localhost` when testing from another
 device.
 
+### Run Without Hardware
+
+`tools/simulate_nodes.py` sends the same payloads as both ESP32 nodes every 10
+seconds, using only the Python standard library:
+
+```bash
+python tools/simulate_nodes.py --base-url http://localhost:8001
+```
+
+Add `--stop-node2-after 60` to stop node 2 after a minute and check that the
+stale-node alert fires.
+
+### Remote Access Experiment
+
+[`docs/remote-access.md`](docs/remote-access.md) describes an opt-in test of
+viewing the dashboard from outside the home network through a Cloudflare Quick
+Tunnel, without opening router ports, and the trade-off with local-first.
+
 ## Local Data Model
 
 Telemetry is separated by measurement type rather than stored in one sparse
@@ -334,6 +352,7 @@ sovereignEdge/
 |-- README.md
 |-- .gitignore
 |-- docs/
+|   |-- remote-access.md
 |   `-- media/
 |       |-- sovereign-edge-gateway-demo.mov
 |       `-- sovereign-edge-gateway-prototype.jpeg
@@ -350,6 +369,8 @@ sovereignEdge/
 |   `-- wifi_test/
 |       |-- wifi_test.ino
 |       `-- secrets.h.example
+|-- tools/
+|   `-- simulate_nodes.py
 `-- pi-live/
     |-- app.py
     |-- dashboard.html
