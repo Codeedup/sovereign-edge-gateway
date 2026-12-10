@@ -291,6 +291,33 @@ python tools/simulate_nodes.py --base-url http://localhost:8001
 Add `--stop-node2-after 60` to stop node 2 after a minute and check that the
 stale-node alert fires.
 
+### Run the Tests
+
+The backend has an automated pytest suite in `pi-live/tests/`. It covers
+ingestion and read-back, request validation, every alert rule at its
+threshold, stale-node detection, acknowledgement, alert de-duplication and
+re-running database set-up. Each test uses its own temporary SQLite file, so
+the suite never opens `pi-live/gateway.db`, and time-based rules are checked
+with an injected clock rather than by sleeping.
+
+From the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r pi-live/requirements-dev.txt
+python -m pytest pi-live
+```
+
+`requirements-dev.txt` adds pytest and `httpx2` (used by FastAPI's test
+client) on top of the pinned runtime requirements, which the Pi still installs
+on their own.
+
+GitHub Actions runs the same suite on every push and pull request to `main`
+with Python 3.11 and 3.13 (`.github/workflows/tests.yml`). Firmware, the
+dashboard and the hardware are not covered by the suite and are still verified
+manually.
+
 ## Local Data Model
 
 Telemetry is separated by measurement type rather than stored in one sparse
@@ -345,6 +372,9 @@ server.
 sovereignEdge/
 |-- README.md
 |-- .gitignore
+|-- .github/
+|   `-- workflows/
+|       `-- tests.yml
 |-- docs/
 |   `-- media/
 |       |-- sovereign-edge-gateway-demo.mov
@@ -370,6 +400,14 @@ sovereignEdge/
     |-- dashboard.css
     |-- dashboard.js
     |-- requirements.txt
+    |-- requirements-dev.txt
+    |-- pytest.ini
+    |-- tests/
+    |   |-- conftest.py
+    |   |-- test_api.py
+    |   |-- test_alert_rules.py
+    |   |-- test_stale_nodes.py
+    |   `-- test_alert_lifecycle.py
     |-- autostart/
     |   |-- sovereign-dashboard.desktop
     |   `-- sovereign-display-sleep.desktop
@@ -626,7 +664,9 @@ explicit data-retention policy.
 - HTTP delivery has no store-and-forward queue when the gateway is unavailable.
 - DHT11 accuracy and resolution are limited compared with higher-grade sensors.
 - Hardware remains in a breadboard-stage build rather than a finished enclosure.
-- Automated tests and continuous integration are not yet established.
+- Automated tests cover the backend and API only, and run in GitHub Actions
+  on every push to `main`. Firmware, the dashboard, the hardware, 24-hour running and
+  reboot recovery are still verified manually.
 - True LCD backlight shutoff depends on hardware support not exposed by the
   tested SPI display driver.
 
@@ -645,7 +685,7 @@ explicit data-retention policy.
 - [x] Add local rules and persisted alerts
 - [x] Add per-node stale/offline state and system-health summary
 - [x] Add display sleep and tap wake
-- [ ] Add automated backend and API tests
+- [x] Add automated backend and API tests
 - [ ] Add request authentication and integrity protection
 - [ ] Design a permanent enclosure and power-distribution solution
 - [ ] Evaluate MQTT only if delivery semantics or node scale justify it
