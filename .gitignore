@@ -16,3 +16,4 @@ pi-live/x-*.png
 pi-live/cdp-page.png
 pi-live/__pycache__/
 *.tmp
+.pytest_cache/
