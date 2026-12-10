@@ -247,12 +247,12 @@ The API listens on port `8001`.
 The current local alert rules are:
 
 - `node1_stale`: environment node telemetry is older than 30 seconds.
-- `node2_stale`: occupancy/light node telemetry is older than 30 seconds.
+- `node2_stale`: the occupancy/light node's latest light reading is older than 30 seconds (motion events do not count).
 - `high_temperature`: temperature above 30.0 C.
 - `low_temperature`: temperature below 10.0 C.
 - `high_humidity`: humidity above 75.0%.
 - `low_light`: light below 20 lux.
-- `motion_in_darkness`: motion detected within 30 seconds of low light.
+- `motion_in_darkness`: the latest motion event reports motion, the latest light reading is below 20 lux, and both were received within 30 seconds of the check.
 
 Alerts are persisted in SQLite. Active alerts resolve when their condition
 clears, while acknowledgement is tracked separately.
@@ -350,16 +350,15 @@ CREATE TABLE light_readings (
 CREATE TABLE alerts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     alert_key TEXT NOT NULL,
+    alert_type TEXT NOT NULL,
     severity TEXT NOT NULL,
-    title TEXT NOT NULL,
+    device TEXT,
     message TEXT NOT NULL,
-    source TEXT NOT NULL,
-    active INTEGER NOT NULL,
-    acknowledged INTEGER NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    acknowledged INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    resolved_at TEXT,
-    acknowledged_at TEXT
+    resolved_at TEXT
 );
 ```
 
